@@ -1,0 +1,15 @@
+{
+  "title": "JATS",
+  "description": "A private job application tracker for each signed-in person, with weekly targets, follow-ups, spreadsheet import and stages from Saved to Offer.",
+  "page": "index.html",
+  "capabilities": {
+    "db": {
+      "rules": [
+        { "path": "", "read": "owner", "write": "owner" },
+        { "path": "data/users/{self}", "read": "interact", "write": "interact" }
+      ]
+    },
+    "user": { "scopes": ["profile"] },
+    "downloads": true
+  }
+}

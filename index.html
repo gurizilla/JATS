@@ -1,0 +1,897 @@
+<title>JATS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working tool. Week scorecard on top, follow-ups next, then the full pipeline list. One column, max ~1040px. */
+:root {
+  --bg: #F3F5F2;
+  --surface: #FFFFFF;
+  --sunken: #E8ECE8;
+  --fg: #18211E;
+  --muted: #5B6862;
+  --line: #D3DAD5;
+  --accent: #1F6B57;
+  --accent-soft: #DCEDE6;
+  --on-accent: #FFFFFF;
+  --warn: #9A5B00;
+  --warn-soft: #FBEBD2;
+  --bad: #A23A32;
+  --bad-soft: #F6DEDB;
+  --info: #2B5C8F;
+  --info-soft: #DCE7F3;
+  --violet: #5C4B99;
+  --violet-soft: #E6E1F4;
+  --block: #4B5563;
+  --block-soft: #E2E5EA;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --surface: #18201D; --sunken: #212B27; --fg: #E6ECE8; --muted: #9AA8A1; --line: #2E3A35;
+    --accent: #5FC2A3; --accent-soft: #1D3A31; --on-accent: #0C1512;
+    --warn: #E9B25E; --warn-soft: #3A2C16; --bad: #EE8F86; --bad-soft: #3D1F1C;
+    --info: #8DB7E6; --info-soft: #1D2D40; --violet: #B6A6EE; --violet-soft: #2A2442;
+    --block: #C3CAD3; --block-soft: #2A3038;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #18201D; --sunken: #212B27; --fg: #E6ECE8; --muted: #9AA8A1; --line: #2E3A35;
+  --accent: #5FC2A3; --accent-soft: #1D3A31; --on-accent: #0C1512;
+  --warn: #E9B25E; --warn-soft: #3A2C16; --bad: #EE8F86; --bad-soft: #3D1F1C;
+  --info: #8DB7E6; --info-soft: #1D2D40; --violet: #B6A6EE; --violet-soft: #2A2442;
+  --block: #C3CAD3; --block-soft: #2A3038;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 64px; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+.eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+header .lead { display: grid; gap: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button, .btn {
+  font: 500 0.9rem var(--body); border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--fg); padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover { filter: brightness(1.08); }
+button.danger { color: var(--bad); }
+button.danger.armed { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+button.ghost { background: transparent; border-color: transparent; padding: 6px 8px; }
+.note { padding: 10px 14px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 0.9rem; }
+
+/* Week scorecard */
+.week { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 18px; }
+.week-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.week-nav { display: flex; align-items: center; gap: 6px; }
+.week-label { font-family: var(--mono); font-size: 0.88rem; min-width: 15ch; text-align: center; }
+.targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.target { background: var(--sunken); border-radius: 8px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+.target .label { font-size: 0.85rem; font-weight: 600; }
+.target .count { font-family: var(--display); font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.target .count small { font-family: var(--mono); font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+.target.met .bar > i { background: var(--accent); }
+.target .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stepper { display: flex; gap: 4px; }
+.stepper button { width: 30px; height: 30px; padding: 0; font-family: var(--mono); font-size: 1rem; }
+.target .hint { font-size: 0.78rem; color: var(--muted); }
+
+/* Stage summary */
+.stages { display: flex; flex-wrap: wrap; gap: 8px; }
+.stage-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 0.85rem; }
+.stage-chip[aria-pressed="true"] { border-color: var(--fg); background: var(--sunken); }
+.stage-chip b { font-family: var(--mono); font-weight: 500; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.s-Saved { background: var(--sunken); color: var(--muted); }
+.s-Applied { background: var(--info-soft); color: var(--info); }
+.s-Screening { background: var(--violet-soft); color: var(--violet); }
+.s-Interviewing { background: var(--warn-soft); color: var(--warn); }
+.s-Offer { background: var(--accent-soft); color: var(--accent); }
+.s-Blocked { background: var(--block-soft); color: var(--block); }
+.s-Rejected, .s-Withdrawn { background: var(--bad-soft); color: var(--bad); }
+
+/* Signed-in person */
+.me { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; }
+.me img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.me span { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.privacy { font-size: 0.85rem; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); color: var(--fg); margin: 0; }
+.gate { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 20px; display: grid; gap: 8px; text-align: center; justify-items: center; }
+
+/* Follow-ups */
+.followups { display: grid; gap: 8px; }
+.fu { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.fu .when { font-family: var(--mono); font-size: 0.82rem; min-width: 11ch; }
+.fu.overdue .when { color: var(--bad); font-weight: 500; }
+.fu .what { flex: 1 1 220px; min-width: 0; }
+
+/* Pipeline list */
+.section { display: grid; gap: 14px; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.search { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); width: min(260px, 100%); }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.list-head, .item { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 6.5rem minmax(0, 1.8fr) 2.5rem; gap: 14px; align-items: center; padding: 12px 16px; }
+.list-head { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--sunken); }
+.item { border-top: 1px solid var(--line); cursor: pointer; }
+.item:hover { background: var(--sunken); }
+.item .co { font-weight: 600; overflow-wrap: anywhere; }
+.item .role { font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
+.item .date { font-family: var(--mono); font-size: 0.82rem; }
+.item .next { font-size: 0.88rem; overflow-wrap: anywhere; }
+.item .next .d { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); display: block; }
+.tag-ex { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warn); margin-left: 6px; }
+.empty { padding: 32px 20px; text-align: center; color: var(--muted); display: grid; gap: 10px; justify-items: center; }
+@media (max-width: 720px) {
+  .list-head { display: none; }
+  .item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "co st" "next next" "date date"; gap: 6px 12px; }
+  .item .c-co { grid-area: co; } .item .c-st { grid-area: st; } .item .c-next { grid-area: next; } .item .c-date { grid-area: date; } .item .c-go { display: none; }
+  .item .date::before { content: "Applied "; color: var(--muted); }
+}
+
+/* Editor panel */
+.scrim { position: fixed; inset: 0; background: rgba(10, 16, 14, 0.45); display: flex; justify-content: flex-end; z-index: 10; }
+.panel { background: var(--surface); width: min(520px, 100%); height: 100%; overflow-y: auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; align-content: start; border-left: 1px solid var(--line); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+form { display: grid; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+label { display: grid; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+input, select, textarea { font: 400 0.95rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { min-height: 90px; resize: vertical; }
+.form-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 6px; }
+.form-actions .right { display: flex; gap: 8px; margin-left: auto; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+
+/* Import */
+.import-intro { margin: 0; font-size: 0.9rem; }
+.drop { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 26px 16px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--bg); cursor: pointer; color: var(--fg); font-size: 0.95rem; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+#importPreview { display: grid; gap: 14px; }
+#importPreview[hidden] { display: none; }
+.import-summary { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; }
+.import-summary span { padding: 3px 10px; border-radius: 999px; background: var(--sunken); }
+.import-summary b { font-family: var(--mono); font-weight: 500; }
+.preview-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; max-height: 340px; overflow-y: auto; }
+.preview { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.preview th { position: sticky; top: 0; background: var(--sunken); text-align: left; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.preview th, .preview td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.preview td.date { font-family: var(--mono); white-space: nowrap; }
+.act { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+.act-new { background: var(--accent-soft); color: var(--accent); }
+.act-update { background: var(--info-soft); color: var(--info); }
+.act-same, .act-skip { background: var(--sunken); color: var(--muted); }
+.import-opts { display: grid; gap: 8px; }
+label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; color: var(--fg); font-size: 0.88rem; }
+label.check input { width: auto; margin-top: 3px; }
+.small { font-size: 0.8rem; margin: 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="lead">
+      <span class="eyebrow" id="eyebrow">Job application tracking system</span>
+      <h1>JATS</h1>
+      <span class="muted">Log every application, follow-up and conversation. Targets reset each Monday.</span>
+    </div>
+    <div class="actions">
+      <button id="meBtn" type="button" class="me" hidden aria-label="Your profile"><img id="meAvatar" alt=""><span id="meName"></span></button>
+      <button id="exportBtn" type="button" hidden>Export CSV</button>
+      <button id="importBtn" type="button">Import spreadsheet</button>
+      <button id="addBtn" type="button" class="primary">+ Add application</button>
+    </div>
+  </header>
+
+  <div id="note" class="note" hidden></div>
+
+  <section class="week" aria-labelledby="weekTitle">
+    <div class="week-head">
+      <div>
+        <span class="eyebrow">Weekly targets</span>
+        <h2 id="weekTitle">This week</h2>
+      </div>
+      <div class="week-nav">
+        <button type="button" class="ghost" id="prevWeek" aria-label="Previous week">←</button>
+        <span class="week-label" id="weekLabel"></span>
+        <button type="button" class="ghost" id="nextWeek" aria-label="Next week">→</button>
+      </div>
+    </div>
+    <div class="targets" id="targets"></div>
+  </section>
+
+  <section class="section" aria-labelledby="fuTitle">
+    <div class="section-head">
+      <h2 id="fuTitle">Follow-ups due</h2>
+      <span class="muted" id="fuCount"></span>
+    </div>
+    <div class="followups" id="followups"></div>
+  </section>
+
+  <section class="section" aria-labelledby="plTitle">
+    <div class="section-head">
+      <h2 id="plTitle">Pipeline</h2>
+      <input id="search" class="search" type="search" placeholder="Search company, role, contact">
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="panel-head">
+      <h2 id="panelTitle">Add application</h2>
+      <button type="button" class="ghost" id="closeBtn" aria-label="Close">✕</button>
+    </div>
+    <form id="form">
+      <div class="grid2">
+        <label>Company<input id="f-company" required></label>
+        <label>Role<input id="f-role" placeholder="Senior Product Designer"></label>
+      </div>
+      <div class="grid2">
+        <label>Stage
+          <select id="f-stage"></select>
+        </label>
+        <label>Work model
+          <select id="f-model"><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>Location<input id="f-location" placeholder="Brasil · Remoto"></label>
+        <label>Applied by<input id="f-appliedBy" placeholder="Me, agent, referral"></label>
+      </div>
+      <div class="grid2">
+        <label>Date applied<input id="f-applied" type="date"></label>
+        <label>Source
+          <select id="f-source"><option>LinkedIn</option><option>Referral</option><option>Company site</option><option>Recruiter</option><option>Job board</option><option>Network</option><option>Other</option></select>
+        </label>
+      </div>
+      <label>Job posting link<input id="f-link" type="url" placeholder="https://"></label>
+      <label>Contact (name, role)<input id="f-contact" placeholder="Hiring manager, recruiter, referrer"></label>
+      <div class="grid2">
+        <label>Next action<input id="f-next" placeholder="Send follow-up, prep portfolio review"></label>
+        <label>Next action date<input id="f-nextDate" type="date"></label>
+      </div>
+      <label>Salary / currency<input id="f-salary" placeholder="e.g. USD 6k/month, BRL 25k CLT"></label>
+      <label>Notes<textarea id="f-notes" placeholder="Interview feedback, questions asked, what to improve"></textarea></label>
+      <div class="form-actions">
+        <button type="button" class="danger" id="deleteBtn" hidden>Delete</button>
+        <div class="right">
+          <button type="button" id="cancelBtn">Cancel</button>
+          <button type="submit" class="primary" id="saveBtn">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="scrim" id="profileScrim" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="panel-head">
+      <h2 id="profileTitle">Welcome to JATS</h2>
+      <button type="button" class="ghost" id="profileClose" aria-label="Close">✕</button>
+    </div>
+    <p class="muted" id="profileIntro" style="margin:0">Set up your tracker. It takes a few seconds and you can change it later.</p>
+    <form id="profileForm">
+      <label>What role are you looking for?<input id="p-headline" placeholder="e.g. Senior Product Designer" required></label>
+      <label>Weekly application goal<input id="p-goal" type="number" min="1" max="50" value="10"></label>
+      <p class="privacy">Your applications are private to your account. Other people using JATS can't see them, and neither can the person who shared it with you.</p>
+      <div class="form-actions">
+        <div class="right">
+          <button type="submit" class="primary" id="profileSave">Start tracking</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="scrim" id="importScrim" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="panel-head">
+      <h2 id="importTitle">Import spreadsheet</h2>
+      <button type="button" class="ghost" id="importClose" aria-label="Close">✕</button>
+    </div>
+    <p class="muted import-intro">Choose an .xlsx or .csv file with a header row. Columns are matched by name: Company, Role, Location, Date Applied, Applied By, Status, Contact / Outreach, Next Step, Job Posting Link. Rows already in the tracker (same posting link, or same company and role) are matched instead of duplicated.</p>
+    <label class="drop" id="drop" for="importFile">
+      <input id="importFile" type="file" accept=".xlsx,.xls,.csv">
+      <strong id="dropTitle">Choose a file or drop it here</strong>
+      <span class="muted" id="dropSub">Excel or CSV</span>
+    </label>
+    <div id="importError" class="note" hidden></div>
+    <div id="importPreview" hidden>
+      <div class="import-summary" id="importSummary"></div>
+      <div class="preview-wrap"><table class="preview" id="previewTable"></table></div>
+      <div class="import-opts">
+        <label class="check"><input type="checkbox" id="optFollow" checked> Add a follow-up date 7 days after applying when none is set</label>
+        <label class="check" id="optExamplesRow" hidden><input type="checkbox" id="optExamples" checked> Remove the example rows</label>
+      </div>
+      <p class="muted small">For applications already in the tracker, the spreadsheet only fills empty fields. Nothing you've entered is overwritten, and a stage only moves forward.</p>
+      <div class="form-actions">
+        <div class="right">
+          <button type="button" id="importCancel">Cancel</button>
+          <button type="button" class="primary" id="importGo">Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const STAGES = ["Saved", "Applied", "Screening", "Interviewing", "Offer", "Blocked", "Rejected", "Withdrawn"];
+const ACTIVE = new Set(["Saved", "Applied", "Screening", "Interviewing", "Offer", "Blocked"]);
+const TARGETS = [
+  { key: "apps", label: "Tailored applications", goal: 10, hint: "Counted from the pipeline", auto: true },
+  { key: "outreach", label: "Outreach messages", goal: 5, hint: "Hiring managers, design leads, ex-colleagues" },
+  { key: "conversations", label: "Conversations", goal: 2, hint: "Coffee chats, calls, events" },
+  { key: "practice", label: "Interview practice", goal: 1, hint: "Portfolio walkthrough or challenge" },
+  { key: "portfolio", label: "Portfolio / AI artifact shipped", goal: 1, hint: "One every two weeks" },
+];
+
+let db = null, base = null, profile = null, apps = [], weekData = {}, weekUnsub = null, editingId = null, filterStage = null, memMode = false;
+const appsCol = () => base.collection("applications");
+const appRef = (id) => base.collection("applications").doc(id);
+const weekRef = (w) => base.collection("weeks").doc(w);
+let monday = mondayOf(new Date());
+
+const $ = (id) => document.getElementById(id);
+function pad(n) { return String(n).padStart(2, "0"); }
+function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function fmt(s) { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2200); }
+
+/* ---------- Week scorecard ---------- */
+function renderWeek() {
+  const start = ymd(monday), end = ymd(addDays(monday, 6));
+  const thisMonday = ymd(mondayOf(new Date()));
+  $("weekTitle").textContent = start === thisMonday ? "This week" : start < thisMonday ? "Past week" : "Upcoming week";
+  $("weekLabel").textContent = fmt(start) + " – " + fmt(end);
+  const appsCount = apps.filter((a) => a.applied && a.applied >= start && a.applied <= end).length;
+  TARGETS[0].goal = Math.max(1, Number(profile?.appsGoal) || 10);
+  $("targets").innerHTML = TARGETS.map((t) => {
+    const v = t.auto ? appsCount : Number(weekData[t.key] || 0);
+    const pct = Math.min(100, Math.round((v / t.goal) * 100));
+    return `<div class="target${v >= t.goal ? " met" : ""}">
+      <span class="label">${esc(t.label)}</span>
+      <div class="row">
+        <span class="count">${v}<small>/ ${t.goal}</small></span>
+        ${t.auto ? "" : `<span class="stepper"><button type="button" data-step="${t.key}" data-d="-1" aria-label="Remove one ${esc(t.label)}">−</button><button type="button" data-step="${t.key}" data-d="1" aria-label="Add one ${esc(t.label)}">+</button></span>`}
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${t.goal}" aria-valuenow="${v}"><i style="width:${pct}%"></i></div>
+      <span class="hint">${esc(t.hint)}</span>
+    </div>`;
+  }).join("");
+}
+
+let stepBusy = Promise.resolve();
+$("targets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-step]"); if (!b) return;
+  const key = b.dataset.step, d = Number(b.dataset.d);
+  const next = Math.max(0, Number(weekData[key] || 0) + d);
+  weekData = { ...weekData, [key]: next };
+  renderWeek();
+  if (!db) return;
+  const body = { ...weekData, week: ymd(monday) };
+  stepBusy = stepBusy.then(() => weekRef(ymd(monday)).set(body)).catch(handleWriteError);
+});
+
+function subscribeWeek() {
+  if (weekUnsub) { weekUnsub(); weekUnsub = null; }
+  weekData = {};
+  renderWeek();
+  if (!db) return;
+  weekUnsub = weekRef(ymd(monday)).onSnapshot((snap) => {
+    weekData = snap.exists ? { ...snap.data() } : {};
+    renderWeek();
+  }, () => {});
+}
+$("prevWeek").onclick = () => { monday = addDays(monday, -7); subscribeWeek(); };
+$("nextWeek").onclick = () => { monday = addDays(monday, 7); subscribeWeek(); };
+
+/* ---------- Follow-ups ---------- */
+function renderFollowups() {
+  const today = ymd(new Date()), soon = ymd(addDays(new Date(), 3));
+  const due = apps.filter((a) => ACTIVE.has(a.stage) && a.nextDate && a.nextDate <= soon)
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+  $("fuCount").textContent = due.length ? due.length + " in the next 3 days" : "";
+  if (!due.length) {
+    $("followups").innerHTML = `<div class="fu"><span class="muted">Nothing due in the next three days. Add a next action and date to an application to see it here.</span></div>`;
+    return;
+  }
+  $("followups").innerHTML = due.map((a) => {
+    const over = a.nextDate < today, isToday = a.nextDate === today;
+    return `<div class="fu${over ? " overdue" : ""}">
+      <span class="when">${over ? "Overdue · " : isToday ? "Today · " : ""}${fmt(a.nextDate)}</span>
+      <span class="what"><strong>${esc(a.company)}</strong> — ${esc(a.nextAction || "Follow up")}</span>
+      <span class="pill s-${esc(a.stage)}">${esc(a.stage)}</span>
+      <button type="button" class="ghost" data-open="${esc(a.id)}">Open</button>
+    </div>`;
+  }).join("");
+}
+$("followups").addEventListener("click", (e) => { const b = e.target.closest("[data-open]"); if (b) openEditor(b.dataset.open); });
+
+/* ---------- Pipeline ---------- */
+function renderStages() {
+  const counts = Object.fromEntries(STAGES.map((s) => [s, 0]));
+  apps.forEach((a) => { if (counts[a.stage] !== undefined) counts[a.stage]++; });
+  $("stages").innerHTML = [`<button type="button" class="stage-chip" data-stage="" aria-pressed="${!filterStage}">All <b>${apps.length}</b></button>`]
+    .concat(STAGES.map((s) => `<button type="button" class="stage-chip" data-stage="${s}" aria-pressed="${filterStage === s}"><span class="pill s-${s}">${s}</span><b>${counts[s]}</b></button>`)).join("");
+}
+$("stages").addEventListener("click", (e) => { const b = e.target.closest("[data-stage]"); if (!b) return; filterStage = b.dataset.stage || null; renderStages(); renderList(); });
+$("search").addEventListener("input", () => renderList());
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = apps.filter((a) => (!filterStage || a.stage === filterStage) &&
+      (!q || [a.company, a.role, a.contact, a.notes].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage)) || String(b.applied || b.createdAt || "").localeCompare(String(a.applied || a.createdAt || "")));
+  if (!apps.length) {
+    $("list").innerHTML = `<div class="empty"><strong>No applications yet</strong><span>Add the first role you're applying to, or one you've saved to apply later.</span><button type="button" class="primary" data-add>+ Add application</button></div>`;
+    return;
+  }
+  if (!rows.length) { $("list").innerHTML = `<div class="empty">No applications match this filter.</div>`; return; }
+  $("list").innerHTML = `<div class="list-head"><span>Company · role</span><span>Stage</span><span>Applied</span><span>Next action</span><span></span></div>` +
+    rows.map((a) => `<div class="item" tabindex="0" role="button" data-open="${esc(a.id)}" aria-label="Edit ${esc(a.company)}">
+      <div class="c-co"><div class="co">${esc(a.company)}${a.example ? '<span class="tag-ex">Example</span>' : ""}</div><div class="role">${esc(a.role)}${a.location ? " · " + esc(a.location) : a.model ? " · " + esc(a.model) : ""}</div></div>
+      <div class="c-st"><span class="pill s-${esc(a.stage)}">${esc(a.stage)}</span></div>
+      <div class="c-date"><span class="date">${a.applied ? fmt(a.applied) : "—"}</span></div>
+      <div class="c-next next">${esc(a.nextAction || "")}${a.nextDate ? `<span class="d">${fmt(a.nextDate)}</span>` : ""}</div>
+      <div class="c-go muted" aria-hidden="true">›</div>
+    </div>`).join("");
+}
+$("list").addEventListener("click", (e) => {
+  if (e.target.closest("[data-add]")) return openEditor(null);
+  const r = e.target.closest("[data-open]"); if (r) openEditor(r.dataset.open);
+});
+$("list").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const r = e.target.closest("[data-open]"); if (r) { e.preventDefault(); openEditor(r.dataset.open); }
+});
+
+function renderAll() { renderWeek(); renderFollowups(); renderStages(); renderList(); }
+
+/* ---------- Editor ---------- */
+$("f-stage").innerHTML = STAGES.map((s) => `<option>${s}</option>`).join("");
+const FIELDS = ["company", "role", "stage", "model", "location", "appliedBy", "applied", "source", "link", "contact", "next", "nextDate", "salary", "notes"];
+const KEYMAP = { next: "nextAction" };
+
+function openEditor(id) {
+  editingId = id;
+  const a = id ? apps.find((x) => x.id === id) : null;
+  $("panelTitle").textContent = a ? "Edit application" : "Add application";
+  FIELDS.forEach((f) => { $("f-" + f).value = a ? (a[KEYMAP[f] || f] ?? "") : ""; });
+  if (!a) { $("f-stage").value = "Applied"; $("f-model").value = "Remote"; $("f-source").value = "LinkedIn"; $("f-applied").value = ymd(new Date()); }
+  const del = $("deleteBtn"); del.hidden = !a; del.classList.remove("armed"); del.textContent = "Delete";
+  $("scrim").hidden = false;
+  setTimeout(() => $("f-company").focus(), 30);
+}
+function closeEditor() { $("scrim").hidden = true; editingId = null; }
+$("addBtn").onclick = () => openEditor(null);
+$("closeBtn").onclick = closeEditor;
+$("cancelBtn").onclick = closeEditor;
+$("scrim").addEventListener("click", (e) => { if (e.target === $("scrim")) closeEditor(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("scrim").hidden) closeEditor();
+  if (!$("importScrim").hidden) closeImport();
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {};
+  FIELDS.forEach((f) => { body[KEYMAP[f] || f] = $("f-" + f).value.trim(); });
+  if (!body.company) return;
+  const prev = editingId ? apps.find((x) => x.id === editingId) : null;
+  body.createdAt = prev?.createdAt || new Date().toISOString();
+  body.updatedAt = new Date().toISOString();
+  if (prev && body.stage !== prev.stage) {
+    body.history = [...(prev.history || []), { stage: body.stage, at: ymd(new Date()) }];
+  } else {
+    body.history = prev?.history || [{ stage: body.stage, at: ymd(new Date()) }];
+  }
+  $("saveBtn").disabled = true;
+  try {
+    if (db) {
+      if (editingId) await appRef(editingId).set(body);
+      else await appsCol().add(body);
+    } else {
+      if (editingId) apps = apps.map((x) => (x.id === editingId ? { ...body, id: editingId } : x));
+      else apps = [...apps, { ...body, id: "m" + Date.now() }];
+      renderAll();
+    }
+    closeEditor();
+    toast(prev ? "Saved" : "Application added");
+  } catch (err) { handleWriteError(err); }
+  finally { $("saveBtn").disabled = false; }
+});
+
+$("deleteBtn").addEventListener("click", async () => {
+  const b = $("deleteBtn");
+  if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; return; }
+  const id = editingId;
+  try {
+    if (db) await appRef(id).delete();
+    else { apps = apps.filter((x) => x.id !== id); renderAll(); }
+    closeEditor(); toast("Deleted");
+  } catch (err) { handleWriteError(err); }
+});
+
+function handleWriteError(err) {
+  const code = err && err.code;
+  if (code === "quota_exceeded") toast("Storage is full. Delete old entries to add more.");
+  else if (code === "invalid_argument") toast("Your account can't save here yet. Ask the person who shared JATS to give you Contributor or Editor access.");
+  else toast("Couldn't save. Check your connection and try again.");
+}
+
+/* ---------- CSV export ---------- */
+function toCSV() {
+  const cols = ["company", "role", "stage", "model", "location", "appliedBy", "applied", "source", "link", "contact", "nextAction", "nextDate", "salary", "notes"];
+  const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  return [cols.join(",")].concat(apps.map((a) => cols.map((c) => q(a[c])).join(","))).join("\n");
+}
+
+/* ---------- Spreadsheet import ---------- */
+const COLS = {
+  company: ["company", "empresa", "organization", "organisation", "employer"],
+  role: ["role", "position", "job title", "title", "cargo", "vaga"],
+  location: ["location", "local", "localização", "localizacao", "city", "cidade"],
+  applied: ["date applied", "applied on", "application date", "data da candidatura", "data de aplicação", "data", "date", "applied"],
+  appliedBy: ["applied by", "aplicado por", "via"],
+  status: ["status", "stage", "etapa", "situação", "situacao"],
+  contact: ["contact / outreach", "contact", "outreach", "contato", "recruiter", "recrutador"],
+  nextAction: ["next step", "next action", "próximo passo", "proximo passo"],
+  nextDate: ["next step date", "next action date", "follow-up date", "follow up date"],
+  link: ["job posting link", "posting link", "job link", "link", "url"],
+  salary: ["salary", "salário", "salario", "compensation", "pay"],
+  notes: ["notes", "notas", "observações", "observacoes", "comments"],
+  source: ["source", "fonte", "channel", "canal"],
+};
+const SHEET_FIELDS = ["role", "location", "model", "appliedBy", "applied", "contact", "nextAction", "link", "source"];
+let importRows = [], xlsxLoading = null;
+
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxLoading) xlsxLoading = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = () => res(window.XLSX);
+    s.onerror = () => { xlsxLoading = null; rej(new Error("load")); };
+    document.head.appendChild(s);
+  });
+  return xlsxLoading;
+}
+const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+function mapHeaders(row) {
+  const heads = row.map(norm), map = {}, used = new Set();
+  for (const pass of ["exact", "contains"]) {
+    for (const [key, names] of Object.entries(COLS)) {
+      if (map[key] !== undefined) continue;
+      for (const n of names) {
+        const i = heads.findIndex((h, j) => !used.has(j) && h && (pass === "exact" ? h === n : h.includes(n)));
+        if (i >= 0) { map[key] = i; used.add(i); break; }
+      }
+    }
+  }
+  return map;
+}
+function cellDate(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (typeof v === "number" && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+  const s = String(v).trim().replace(/^[~≈±\s]+/, "");
+  let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]);
+  m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return y + "-" + pad(+m[2]) + "-" + pad(+m[1]); }
+  return "";
+}
+function mapStage(s) {
+  const t = norm(s);
+  if (!t) return "Applied";
+  const exact = STAGES.find((x) => x.toLowerCase() === t);
+  if (exact) return exact;
+  if (/withdr|desist/.test(t)) return "Withdrawn";
+  if (/block|bloquead|on hold|paused|pausad|frozen|congelad/.test(t)) return "Blocked";
+  if (/reject|declined|reprovad|recusad|not selected|not moving|encerrad|closed/.test(t)) return "Rejected";
+  if (/offer|oferta|proposta/.test(t)) return "Offer";
+  if (/interview|entrevista|panel|onsite|portfolio review/.test(t)) return "Interviewing";
+  if (/screen|triagem|recruiter call|phone call|assessment|teste|challenge|desafio/.test(t)) return "Screening";
+  if (/^saved|to apply|wishlist|salva|interested/.test(t)) return "Saved";
+  return "Applied";
+}
+function modelFrom(loc) {
+  const t = norm(loc);
+  if (/h[íi]brid|hybrid/.test(t)) return "Hybrid";
+  if (/remot/.test(t)) return "Remote";
+  if (/presencial|on-?site|in office|office/.test(t)) return "On-site";
+  return "";
+}
+function linkKey(u) { return norm(u).replace(/^https?:\/\/(www\.)?/, "").split(/[?#]/)[0].replace(/\/+$/, ""); }
+function rowKey(a) { return a.link ? "l:" + linkKey(a.link) : "c:" + norm(a.company) + "|" + norm(a.role); }
+
+function parseSheet(XLSX, buf) {
+  const wb = XLSX.read(buf, { type: "array" });
+  for (const name of wb.SheetNames) {
+    const grid = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" });
+    for (let h = 0; h < Math.min(grid.length, 10); h++) {
+      const map = mapHeaders(grid[h]);
+      if (map.company === undefined) continue;
+      const rows = [];
+      for (let r = h + 1; r < grid.length; r++) {
+        const g = (k) => (map[k] === undefined ? "" : String(grid[r][map[k]] ?? "").trim());
+        const company = g("company");
+        if (!company) continue;
+        const status = g("status"), location = g("location"), link = g("link");
+        const rawSource = g("source");
+        rows.push({
+          company, role: g("role"), location, model: modelFrom(location),
+          appliedBy: g("appliedBy"),
+          applied: map.applied === undefined ? "" : cellDate(grid[r][map.applied]),
+          contact: /^(no contact|none|n\/a|-+$)/i.test(g("contact")) ? "" : g("contact"),
+          nextAction: g("nextAction"),
+          nextDate: map.nextDate === undefined ? "" : cellDate(grid[r][map.nextDate]),
+          link, salary: g("salary"),
+          source: rawSource || (/linkedin\.com/i.test(link) ? "LinkedIn" : link ? "Company site" : ""),
+          stage: mapStage(status), status, notes: g("notes"),
+        });
+      }
+      return { sheet: name, rows };
+    }
+  }
+  return null;
+}
+
+function addFollowUp(body, on) {
+  if (on && !body.nextDate && body.applied && body.stage === "Applied") {
+    const [y, m, d] = body.applied.split("-").map(Number);
+    body.nextDate = ymd(addDays(new Date(y, m - 1, d), 7));
+    if (!body.nextAction || /^await/i.test(body.nextAction)) body.nextAction = "Follow up if no reply";
+  }
+  return body;
+}
+
+function planImport(rows, followOn) {
+  const byKey = new Map(apps.filter((a) => !a.example).map((a) => [rowKey(a), a]));
+  const byCo = new Map(apps.filter((a) => !a.example).map((a) => ["c:" + norm(a.company) + "|" + norm(a.role), a]));
+  const now = new Date().toISOString(), today = ymd(new Date());
+  return rows.map((r0) => {
+    const r = { ...r0 };
+    if (followOn && r.stage === "Applied" && r.applied && !r.nextDate && (!r.nextAction || /^await/i.test(r.nextAction))) r.nextAction = "Follow up if no reply";
+    const prev = byKey.get(rowKey(r)) || byCo.get("c:" + norm(r.company) + "|" + norm(r.role));
+    if (!prev) {
+      const notes = [r.notes, r.status && r.status !== r.stage ? "Spreadsheet status: " + r.status : ""].filter(Boolean).join("\n");
+      const body = addFollowUp({
+        company: r.company, role: r.role, stage: r.stage, model: r.model, location: r.location, appliedBy: r.appliedBy,
+        applied: r.applied, source: r.source, link: r.link, contact: r.contact, nextAction: r.nextAction,
+        nextDate: r.nextDate, salary: r.salary, notes, createdAt: now, updatedAt: now,
+        history: [{ stage: r.stage, at: r.applied || today }],
+      }, followOn);
+      return { action: "new", row: r, body };
+    }
+    const body = { ...prev }; delete body.id;
+    const blank = (v) => !String(v ?? "").trim();
+    for (const f of [...SHEET_FIELDS, "nextDate", "salary", "notes"]) if (r[f] && blank(body[f])) body[f] = r[f];
+    if (STAGES.indexOf(r.stage) > STAGES.indexOf(prev.stage)) {
+      body.stage = r.stage;
+      body.history = [...(prev.history || []), { stage: r.stage, at: today }];
+    }
+    addFollowUp(body, followOn);
+    const keys = [...SHEET_FIELDS, "stage", "nextDate", "nextAction", "salary", "notes"];
+    const same = keys.every((k) => String(prev[k] ?? "") === String(body[k] ?? ""));
+    if (!same) body.updatedAt = now;
+    return { action: same ? "same" : "update", row: r, body, id: prev.id };
+  });
+}
+
+function renderPreview() {
+  const plan = planImport(importRows, $("optFollow").checked);
+  const n = (a) => plan.filter((p) => p.action === a).length;
+  const toWrite = n("new") + n("update");
+  $("importSummary").innerHTML =
+    `<span><b>${n("new")}</b> new</span><span><b>${n("update")}</b> to update</span>` +
+    (n("same") ? `<span><b>${n("same")}</b> already up to date</span>` : "");
+  const label = { new: "New", update: "Update", same: "No change" };
+  $("previewTable").innerHTML = `<thead><tr><th></th><th>Company</th><th>Role</th><th>Stage</th><th>Applied</th></tr></thead><tbody>` +
+    plan.map((p) => `<tr><td><span class="act act-${p.action}">${label[p.action]}</span></td><td>${esc(p.body.company)}</td><td>${esc(p.body.role)}</td><td><span class="pill s-${esc(p.body.stage)}">${esc(p.body.stage)}</span></td><td class="date">${p.body.applied ? fmt(p.body.applied) : "—"}</td></tr>`).join("") + `</tbody>`;
+  const ex = apps.filter((a) => a.example).length;
+  $("optExamplesRow").hidden = !ex;
+  const go = $("importGo");
+  go.disabled = !toWrite && !(ex && $("optExamples").checked);
+  go.textContent = toWrite ? `Import ${toWrite} ${toWrite === 1 ? "row" : "rows"}` : "Nothing to import";
+  if (!toWrite && ex && $("optExamples").checked) go.textContent = "Remove examples";
+  return plan;
+}
+
+function openImport() {
+  importRows = [];
+  $("importFile").value = "";
+  $("importPreview").hidden = true;
+  $("importError").hidden = true;
+  $("dropTitle").textContent = "Choose a file or drop it here";
+  $("dropSub").textContent = "Excel or CSV";
+  $("importScrim").hidden = false;
+  loadXLSX().catch(() => {});
+}
+function closeImport() { $("importScrim").hidden = true; }
+function importError(msg) { const e = $("importError"); e.textContent = msg; e.hidden = false; $("importPreview").hidden = true; }
+
+async function readImportFile(file) {
+  if (!file) return;
+  $("importError").hidden = true;
+  $("dropTitle").textContent = file.name;
+  $("dropSub").textContent = "Reading…";
+  let XLSX;
+  try { XLSX = await loadXLSX(); }
+  catch { $("dropSub").textContent = "Excel or CSV"; return importError("The spreadsheet reader didn't load. Check your connection and try again."); }
+  try {
+    const parsed = parseSheet(XLSX, new Uint8Array(await file.arrayBuffer()));
+    $("dropSub").textContent = parsed ? `Sheet “${parsed.sheet}” · ${parsed.rows.length} rows · choose another file to replace` : "Choose another file";
+    if (!parsed) return importError("No header row with a “Company” column was found in the first 10 rows of any sheet.");
+    if (!parsed.rows.length) return importError("The sheet has a header row but no rows with a company name.");
+    importRows = parsed.rows;
+    $("importPreview").hidden = false;
+    renderPreview();
+  } catch {
+    $("dropSub").textContent = "Choose another file";
+    importError("This file couldn't be read. Save it as .xlsx or .csv and try again.");
+  }
+}
+
+$("importBtn").onclick = openImport;
+$("importClose").onclick = closeImport;
+$("importCancel").onclick = closeImport;
+$("importScrim").addEventListener("click", (e) => { if (e.target === $("importScrim")) closeImport(); });
+$("importFile").addEventListener("change", (e) => readImportFile(e.target.files[0]));
+$("optFollow").addEventListener("change", () => importRows.length && renderPreview());
+$("optExamples").addEventListener("change", () => importRows.length && renderPreview());
+const drop = $("drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => readImportFile(e.dataTransfer.files[0]));
+
+$("importGo").addEventListener("click", async () => {
+  const plan = renderPreview().filter((p) => p.action !== "same");
+  const removeEx = $("optExamples").checked ? apps.filter((a) => a.example) : [];
+  const go = $("importGo");
+  go.disabled = true;
+  let done = 0, failed = 0;
+  const total = plan.length + removeEx.length;
+  for (const p of plan) {
+    go.textContent = `Importing ${done + 1} of ${total}…`;
+    try {
+      if (db) {
+        if (p.action === "new") await appsCol().doc().set(p.body);
+        else await appRef(p.id).set(p.body);
+      } else {
+        if (p.action === "new") apps = [...apps, { ...p.body, id: "m" + Date.now() + done }];
+        else apps = apps.map((x) => (x.id === p.id ? { ...p.body, id: p.id } : x));
+      }
+      done++;
+    } catch (err) {
+      failed++;
+      if (err && (err.code === "quota_exceeded" || err.code === "invalid_argument")) { handleWriteError(err); break; }
+    }
+  }
+  for (const ex of removeEx) {
+    try { if (db) await appRef(ex.id).delete(); else apps = apps.filter((x) => x.id !== ex.id); } catch { failed++; }
+  }
+  if (!db) renderAll();
+  go.disabled = false;
+  if (failed) {
+    importError(`${done} of ${plan.length} rows imported. ${failed} didn't save — try importing the file again; rows already saved will show as “No change”.`);
+    return;
+  }
+  closeImport();
+  const nNew = plan.filter((p) => p.action === "new").length, nUpd = plan.length - nNew;
+  toast([nNew && `${nNew} added`, nUpd && `${nUpd} updated`, removeEx.length && "examples removed"].filter(Boolean).join(" · ") || "Up to date");
+});
+
+/* ---------- Profile ---------- */
+function renderProfile() {
+  const started = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "";
+  $("eyebrow").textContent = profile?.headline
+    ? profile.headline + " search" + (started ? " · started " + started : "")
+    : "Job application tracking system";
+}
+function openProfile(first) {
+  $("profileTitle").textContent = first ? "Welcome to JATS" : "Your profile";
+  $("profileIntro").textContent = first
+    ? "Set up your tracker. It takes a few seconds and you can change it later."
+    : "Change what you're looking for and your weekly goal.";
+  $("profileSave").textContent = first ? "Start tracking" : "Save";
+  $("profileClose").hidden = first;
+  $("p-headline").value = profile?.headline || "";
+  $("p-goal").value = profile?.appsGoal || 10;
+  $("profileScrim").hidden = false;
+  setTimeout(() => $("p-headline").focus(), 30);
+}
+const closeProfile = () => { $("profileScrim").hidden = true; };
+$("profileClose").onclick = closeProfile;
+$("meBtn").onclick = () => openProfile(false);
+$("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {
+    headline: $("p-headline").value.trim(),
+    appsGoal: Math.min(50, Math.max(1, Number($("p-goal").value) || 10)),
+    createdAt: profile?.createdAt || new Date().toISOString(),
+  };
+  $("profileSave").disabled = true;
+  try {
+    if (base) await base.set(body);
+    profile = body; renderProfile(); renderWeek(); closeProfile();
+  } catch (err) { handleWriteError(err); }
+  finally { $("profileSave").disabled = false; }
+});
+
+/* ---------- Boot ---------- */
+function gate(title, text) {
+  $("list").innerHTML = "";
+  const g = document.createElement("div");
+  g.className = "gate";
+  const h = document.createElement("strong"); h.textContent = title;
+  const p = document.createElement("span"); p.className = "muted"; p.textContent = text;
+  g.append(h, p);
+  $("list").append(g);
+  ["addBtn", "importBtn"].forEach((id) => ($(id).disabled = true));
+}
+renderAll();
+(async () => {
+  const c = window.claude;
+  db = c ? await c.use("db") : null;
+  const user = c ? await c.use("user") : null;
+  const me = user ? await user.me() : null;
+  if (!db) {
+    memMode = true;
+    const n = $("note"); n.hidden = false;
+    n.textContent = "Saving isn't available in this view, so entries will be lost when you close it. Open JATS from your Claude account to keep your data.";
+    return;
+  }
+  if (!me || !me.id) {
+    db = null;
+    gate("Sign in to use JATS", "JATS keeps a private tracker for each person. Sign in to Claude (you can use your Google account), then open this link again.");
+    return;
+  }
+  base = db.doc("data/users/" + me.id + "/profile");
+  $("meAvatar").src = me.avatarUrl;
+  $("meName").textContent = me.name || "Profile";
+  $("meBtn").hidden = false;
+  let onboarded = false;
+  base.onSnapshot((snap) => {
+    profile = snap.exists ? { ...snap.data() } : {};
+    renderProfile(); renderWeek();
+    if (!onboarded && !snap.metadata.fromCache) {
+      onboarded = true;
+      if (!snap.exists) openProfile(true);
+    }
+  }, () => {});
+  appsCol().onSnapshot((snap) => {
+    apps = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    renderAll();
+  }, (err) => { if (err.code !== "revoked") toast("Lost connection to your saved data. Reload to reconnect."); });
+  subscribeWeek();
+  const downloads = c ? await c.use("downloads") : null;
+  if (downloads) {
+    const b = $("exportBtn"); b.hidden = false;
+    b.onclick = async () => {
+      try { await downloads.save({ filename: "jats-" + ymd(new Date()) + ".csv", data: toCSV() }); }
+      catch (e) { if (e && e.code !== "cancelled" && e.code !== "declined") toast("Export didn't complete."); }
+    };
+  }
+})();
+</script>
