@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Each signed-in person can read and write only their own tracker:
+//   users/{uid}                     profile (role they're looking for, weekly goal)
+//   users/{uid}/applications/{id}   applications
+//   users/{uid}/weeks/{monday}      weekly counters
+// Nobody can read or change anyone else's data, and signed-out visitors can't read anything.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == uid
+                           && subcollection in ['applications', 'weeks'];
+      }
+    }
+  }
+}
