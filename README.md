@@ -2,7 +2,7 @@
 
 A job-search tracker for people who treat their search like a product funnel: log every application, see where the pipeline leaks, and keep follow-ups from slipping.
 
-**Live:** https://gurizilla.github.io/jats/ (sign in with Google)
+**Live:** https://gurizilla.github.io/JATS/ (sign in with Google)
 
 ## Features
 
@@ -43,9 +43,9 @@ The free Spark plan covers this comfortably (50,000 reads and 20,000 writes per 
 
 ### 2. Publish on GitHub Pages
 
-1. Push these files to `github.com/gurizilla/jats` (a public repository; Pages on a free account needs public).
+1. Push these files to `github.com/gurizilla/JATS` (a public repository; Pages on a free account needs public).
 2. Repository → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → Save.
-3. After a minute or two the app is live at https://gurizilla.github.io/jats/.
+3. After a minute or two the app is live at https://gurizilla.github.io/JATS/.
 
 ### Optional: host on Firebase instead of GitHub Pages
 
