@@ -7,6 +7,7 @@ A job-search tracker for people who treat their search like a product funnel: lo
 ## Features
 
 - **Pipeline by stage:** Saved → Applied → Screening → Interviewing → Offer, plus Blocked, Rejected and Withdrawn. Filter by stage and search by company, role, contact or notes.
+- **Overview dashboard:** totals for applications, active processes, response rate, interviews and offers, plus charts by stage (click one to filter the pipeline), by source (with each source's response rate) and applications per week for the last 8 weeks. A table view shows the same numbers.
 - **Weekly targets:** applications are counted automatically from the pipeline; outreach, conversations, interview practice and portfolio work have +/− counters. Targets reset every Monday, and each person sets their own weekly application goal.
 - **Follow-ups due:** anything with a next-action date in the next three days, with overdue items flagged.
 - **Spreadsheet import (.xlsx / .csv):** columns are matched by name (English or Portuguese), approximate dates like `~2026-10-08` are handled, statuses map to stages, and duplicates are matched by posting link or company + role. Existing entries are never overwritten: the sheet only fills empty fields, and a stage only moves forward.

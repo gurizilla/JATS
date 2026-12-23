@@ -153,6 +153,53 @@ input, select, textarea { font: 400 0.95rem var(--body); color: var(--fg); backg
 textarea { min-height: 90px; resize: vertical; }
 .form-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 6px; }
 .form-actions .right { display: flex; gap: 8px; margin-left: auto; }
+/* Overview dashboard */
+.overview { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 20px; }
+.ov-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.ov-actions { display: flex; gap: 6px; }
+.ov-actions button[aria-pressed="true"] { background: var(--sunken); border-color: var(--muted); }
+.tiles { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--sunken); border-radius: 8px; padding: 14px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.tile .t-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.tile .t-value { font-family: var(--body); font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
+.tile.hero .t-value { font-size: 3.25rem; }
+.tile .t-sub { font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile.hero { grid-column: 1 / -1; } }
+.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+.chart { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.chart h3 { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.chart .c-sub { font-size: 0.78rem; color: var(--muted); margin-top: -6px; }
+.hbars { display: grid; gap: 6px; }
+.hbar { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 10px; background: none; border: 0; padding: 3px 4px; margin: 0 -4px; border-radius: 6px; font: inherit; color: var(--fg); text-align: left; width: calc(100% + 8px); }
+button.hbar { cursor: pointer; }
+button.hbar:hover, button.hbar:focus-visible { background: var(--sunken); }
+.hbar .h-label { font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar .h-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hbar .h-fill { height: 14px; background: var(--accent); border-radius: 0 4px 4px 0; flex: none; }
+.hbar .h-val { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--fg); }
+.hbar.zero .h-val { color: var(--muted); }
+.cols { position: relative; height: 150px; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 6px; }
+.cols .y { position: relative; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cols .y span { position: absolute; right: 0; transform: translateY(50%); }
+.cols .plot { position: relative; border-bottom: 1px solid var(--line); }
+.cols .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--sunken); }
+.cols .bars { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; }
+.cols .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: none; border: 0; padding: 0; cursor: default; border-radius: 4px 4px 0 0; }
+.cols .col:hover, .cols .col:focus-visible { background: var(--sunken); }
+.cols .col i { display: block; width: min(22px, 70%); background: var(--accent); border-radius: 4px 4px 0 0; }
+.cols .col .cap { font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--fg); margin-bottom: 2px; min-height: 1em; }
+.xlabels { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 6px; font-size: 0.7rem; color: var(--muted); }
+.xlabels div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: center; }
+.xlabels div span { white-space: nowrap; overflow: visible; display: flex; justify-content: center; }
+.ov-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.ov-table caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.ov-table th, .ov-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); }
+.ov-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ov-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .ov-tables { grid-template-columns: minmax(0, 1fr); } }
+.ov-empty { color: var(--muted); font-size: 0.9rem; }
+.tip { position: fixed; z-index: 25; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; max-width: 240px; line-height: 1.35; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20; }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 
@@ -198,6 +245,24 @@ label.check input { width: auto; margin-top: 3px; }
   </header>
 
   <div id="note" class="note" hidden></div>
+
+  <section class="overview" aria-labelledby="ovTitle">
+    <div class="ov-head">
+      <div>
+        <span class="eyebrow">Totals</span>
+        <h2 id="ovTitle">Overview</h2>
+      </div>
+      <div class="ov-actions">
+        <button type="button" id="ovTable" aria-pressed="false">Table view</button>
+        <button type="button" id="ovToggle" aria-expanded="true" aria-controls="ovBody">Hide</button>
+      </div>
+    </div>
+    <div id="ovBody" style="display:grid;gap:20px">
+      <div class="tiles" id="ovTiles"></div>
+      <div class="charts" id="ovCharts"></div>
+      <div class="ov-tables" id="ovTables" hidden></div>
+    </div>
+  </section>
 
   <section class="week" aria-labelledby="weekTitle">
     <div class="week-head">
@@ -464,7 +529,150 @@ $("list").addEventListener("keydown", (e) => {
   const r = e.target.closest("[data-open]"); if (r) { e.preventDefault(); openEditor(r.dataset.open); }
 });
 
-function renderAll() { renderWeek(); renderFollowups(); renderStages(); renderList(); }
+/* ---------- Overview dashboard ---------- */
+const PAST_APPLIED = new Set(["Screening", "Interviewing", "Offer"]);
+const reached = (a, set) => set.has(a.stage) || (a.history || []).some((h) => set.has(h.stage));
+const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+let ovTableOn = false;
+try { ovTableOn = localStorage.getItem("jats.ovTable") === "1"; } catch {}
+
+function ovStats() {
+  const list = apps.filter((a) => !a.example);
+  const sent = list.filter((a) => a.stage !== "Saved");
+  const responded = sent.filter((a) => reached(a, PAST_APPLIED));
+  const interviews = sent.filter((a) => reached(a, new Set(["Interviewing", "Offer"])));
+  const offers = sent.filter((a) => reached(a, new Set(["Offer"])));
+  const active = list.filter((a) => ["Applied", "Screening", "Interviewing", "Offer", "Blocked"].includes(a.stage));
+  const byStage = STAGES.map((s) => ({ key: s, n: list.filter((a) => a.stage === s).length }));
+  const srcMap = new Map();
+  sent.forEach((a) => {
+    const k = a.source || "Not set";
+    const e = srcMap.get(k) || { key: k, n: 0, replied: 0 };
+    e.n++; if (reached(a, PAST_APPLIED)) e.replied++;
+    srcMap.set(k, e);
+  });
+  const bySource = [...srcMap.values()].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
+  const thisMon = mondayOf(new Date());
+  const weeks = [];
+  for (let i = 7; i >= 0; i--) {
+    const start = addDays(thisMon, -7 * i), s = ymd(start), e = ymd(addDays(start, 6));
+    weeks.push({ key: s, label: start.toLocaleDateString(undefined, { day: "numeric", month: "short" }), current: i === 0,
+      n: list.filter((a) => a.applied && a.applied >= s && a.applied <= e).length });
+  }
+  return { list, sent, responded, interviews, offers, active, byStage, bySource, weeks };
+}
+
+function niceMax(v) { if (v <= 4) return 4; const step = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * step >= v) return m * step; return v; }
+
+function hbarsHTML(rows, { max, interactive, tip }) {
+  return `<div class="hbars">${rows.map((r) => {
+    const w = max ? Math.max(r.n ? 3 : 0, (r.n / max) * 100) : 0;
+    const tag = interactive ? "button" : "div";
+    return `<${tag} ${interactive ? `type="button" data-ovstage="${esc(r.key)}"` : 'tabindex="0"'} class="hbar${r.n ? "" : " zero"}" data-tip="${esc(tip(r))}" aria-label="${esc(tip(r))}">
+      <span class="h-label">${esc(r.key)}</span>
+      <span class="h-track"><span class="h-fill" style="width:calc((100% - 2.5rem) * ${(w / 100).toFixed(4)})"></span><span class="h-val">${r.n}</span></span>
+    </${tag}>`;
+  }).join("")}</div>`;
+}
+
+function renderOverview() {
+  const st = ovStats();
+  const rate = pct(st.responded.length, st.sent.length);
+  const tiles = [
+    { label: "Applications", value: st.list.length, sub: `${st.sent.length} sent · ${st.list.length - st.sent.length} saved`, hero: true },
+    { label: "Active", value: st.active.length, sub: "Still in progress" },
+    { label: "Response rate", value: st.sent.length ? rate + "%" : "—", sub: `${st.responded.length} of ${st.sent.length} reached screening or later` },
+    { label: "Interviews", value: st.interviews.length, sub: st.sent.length ? `${pct(st.interviews.length, st.sent.length)}% of sent` : "No applications sent yet" },
+    { label: "Offers", value: st.offers.length, sub: st.interviews.length ? `${pct(st.offers.length, st.interviews.length)}% of interviews` : "None yet" },
+  ];
+  $("ovTiles").innerHTML = tiles.map((t) => `<div class="tile${t.hero ? " hero" : ""}"><span class="t-label">${esc(t.label)}</span><span class="t-value">${esc(t.value)}</span><span class="t-sub">${esc(t.sub)}</span></div>`).join("");
+
+  if (!st.list.length) {
+    $("ovCharts").innerHTML = `<p class="ov-empty">Charts appear here once you add or import applications.</p>`;
+    $("ovTables").innerHTML = "";
+    return;
+  }
+  const stageMax = Math.max(...st.byStage.map((r) => r.n), 1);
+  const srcMax = Math.max(...st.bySource.map((r) => r.n), 1);
+  const wkMax = niceMax(Math.max(...st.weeks.map((w) => w.n), 1));
+  const wkPeak = Math.max(...st.weeks.map((w) => w.n));
+  const ticks = [wkMax, wkMax / 2, 0];
+
+  const stageChart = `<div class="chart"><h3>By stage</h3><span class="c-sub">Click a stage to filter the pipeline</span>${hbarsHTML(st.byStage, {
+    max: stageMax, interactive: true,
+    tip: (r) => `${r.key}: ${r.n} ${r.n === 1 ? "application" : "applications"} (${pct(r.n, st.list.length)}%)`,
+  })}</div>`;
+  const srcChart = `<div class="chart"><h3>By source</h3><span class="c-sub">Sent applications, and how many got a response</span>${st.bySource.length ? hbarsHTML(st.bySource, {
+    max: srcMax, interactive: false,
+    tip: (r) => `${r.key}: ${r.n} sent · ${r.replied} reached screening or later (${pct(r.replied, r.n)}%)`,
+  }) : `<p class="ov-empty">No applications sent yet.</p>`}</div>`;
+  const weekChart = `<div class="chart"><h3>Applications per week</h3><span class="c-sub">Last 8 weeks, by date applied</span>
+    <div class="cols" role="img" aria-label="Applications per week: ${st.weeks.map((w) => `${w.label} ${w.n}`).join(", ")}">
+      <div class="y">${ticks.map((t) => `<span style="bottom:${(t / wkMax) * 100}%">${t}</span>`).join("")}</div>
+      <div class="plot">${ticks.slice(0, 2).map((t) => `<div class="grid" style="bottom:${(t / wkMax) * 100}%"></div>`).join("")}
+        <div class="bars">${st.weeks.map((w) => `<button type="button" class="col" data-tip="Week of ${esc(w.label)}: ${w.n} ${w.n === 1 ? "application" : "applications"}${w.current ? " (this week)" : ""}" aria-label="Week of ${esc(w.label)}: ${w.n}">
+          <span class="cap">${w.current || (w.n === wkPeak && w.n > 0) ? w.n : ""}</span><i style="height:${(w.n / wkMax) * 100}%"></i></button>`).join("")}</div>
+      </div>
+    </div>
+    <div class="xlabels" aria-hidden="true"><span></span><div>${st.weeks.map((w, i) => `<span>${i % 2 === 1 || w.current ? esc(w.current ? "This wk" : w.label) : ""}</span>`).join("")}</div></div>
+  </div>`;
+  $("ovCharts").innerHTML = stageChart + srcChart + weekChart;
+
+  const table = (caption, head, rows) => `<table class="ov-table"><caption>${caption}</caption><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="n"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("ovTables").innerHTML =
+    table("By stage", ["Stage", "Applications", "Share"], st.byStage.map((r) => [r.key, r.n, pct(r.n, st.list.length) + "%"])) +
+    table("By source", ["Source", "Sent", "Responses", "Rate"], st.bySource.map((r) => [r.key, r.n, r.replied, pct(r.replied, r.n) + "%"])) +
+    table("Applications per week", ["Week of", "Applications"], st.weeks.map((w) => [w.label + (w.current ? " (this week)" : ""), w.n]));
+  applyOvMode();
+}
+
+function applyOvMode() {
+  $("ovCharts").hidden = ovTableOn;
+  $("ovTables").hidden = !ovTableOn;
+  $("ovTable").setAttribute("aria-pressed", String(ovTableOn));
+}
+$("ovTable").onclick = () => { ovTableOn = !ovTableOn; try { localStorage.setItem("jats.ovTable", ovTableOn ? "1" : "0"); } catch {} applyOvMode(); };
+let ovHidden = false;
+try { ovHidden = localStorage.getItem("jats.ovHidden") === "1"; } catch {}
+function applyOvHidden() {
+  $("ovBody").hidden = ovHidden;
+  $("ovTable").hidden = ovHidden;
+  $("ovToggle").textContent = ovHidden ? "Show" : "Hide";
+  $("ovToggle").setAttribute("aria-expanded", String(!ovHidden));
+}
+$("ovToggle").onclick = () => { ovHidden = !ovHidden; try { localStorage.setItem("jats.ovHidden", ovHidden ? "1" : "0"); } catch {} applyOvHidden(); };
+applyOvHidden();
+
+$("ovCharts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ovstage]"); if (!b) return;
+  filterStage = b.dataset.ovstage; renderStages(); renderList();
+  $("plTitle").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+});
+
+// One tooltip for every chart mark: follows the pointer, and appears beside a mark on keyboard focus.
+const tipEl = document.createElement("div");
+tipEl.className = "tip"; tipEl.setAttribute("role", "tooltip"); tipEl.hidden = true;
+document.body.append(tipEl);
+function showTip(text, x, y) {
+  tipEl.textContent = text; tipEl.hidden = false;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 12)) + "px";
+  tipEl.style.top = Math.max(8, y - h - 12) + "px";
+}
+const hideTip = () => { tipEl.hidden = true; };
+$("ovCharts").addEventListener("pointermove", (e) => {
+  const m = e.target.closest("[data-tip]");
+  if (m) showTip(m.dataset.tip, e.clientX, e.clientY); else hideTip();
+});
+$("ovCharts").addEventListener("pointerleave", hideTip);
+$("ovCharts").addEventListener("focusin", (e) => {
+  const m = e.target.closest("[data-tip]"); if (!m) return;
+  const r = m.getBoundingClientRect(); showTip(m.dataset.tip, r.left + r.width / 2, r.top);
+});
+$("ovCharts").addEventListener("focusout", hideTip);
+window.addEventListener("scroll", hideTip, { passive: true });
+
+function renderAll() { renderOverview(); renderWeek(); renderFollowups(); renderStages(); renderList(); }
 
 /* ---------- Editor ---------- */
 $("f-stage").innerHTML = STAGES.map((s) => `<option>${s}</option>`).join("");
